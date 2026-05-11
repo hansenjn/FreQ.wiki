@@ -11,7 +11,8 @@ This wiki was introduced in 2026 to provide insight, instructions, and examples 
 2. [Installation Guide](https://github.com/hansenjn/FreQ/wiki#2-installation-guide)
 3. [Before FreQ Analysis](https://github.com/hansenjn/FreQ/wiki#3-before-freq-analysis-optional-drift-correction): [Optional] Drift-Correction
 4. [FreQ Analysis Pipeline](https://github.com/hansenjn/FreQ/wiki#4-freq-analysis-pipeline-and-how-to-set-parameters): How FreQ works step by step and how to set FreQ analysis parameters.
-5. [Output Parameters](): What output parameters you get and what they mean.
+5. [Output Parameters](https://github.com/hansenjn/FreQ/wiki#5-output-parameters): What output parameters you get and what they mean.
+6. [Advanced Plugin Use]: To be written ... coming soon ...
 
 ## 1. Introduction & Methodology
 ### What is FreQ?
@@ -736,6 +737,10 @@ From your example file:
 | sharpness (prim) | -6.06 dB | Broad peak → some frequency variation |
 
 **Conclusion:** Report median (20.8 Hz) or primary (22.1 Hz) as main frequency, note high variability if relevant (SD=11.3 Hz), you can also visualize the high variability by showing the primary frequency map, and do NOT report secondary frequency as it's a harmonic artifact below noise level.
+
+## 6. Advanced Plugin Use
+
+There is a checkbox called `Output complex maps (phase, com, ...)` in the FreQ settings. This is for advanced users to generate more complex outputs. These outputs require deeper mathematical understanding to properly interpret the results. Explanations will be provided here soon.
 
 
 ***
