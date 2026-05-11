@@ -770,7 +770,7 @@ For questions or issues:
 - First consult this wiki thoroughly
 - Check the [GitHub Issues page](https://github.com/hansenjn/FreQ/issues) to see if your question has been addressed
 - For new issues, submit as new [GitHub Issue](https://github.com/hansenjn/FreQ/issues)
-- For new questions, you may contact jan.hansen@uni-bonn.de
+- For new questions, you may contact jan.hansen [AT] uni-bonn.de
 
 **License:**
 The FreQ plugin is distributed under the GNU General Public License v3.0. See the [LICENSE](https://github.com/hansenjn/FreQ/blob/master/LICENSE) file in the repository for full details.
