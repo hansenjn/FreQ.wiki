@@ -518,6 +518,78 @@ Binary mask images: white = signal, black = excluded.
 | `<InputFileName>_Cil_f1_hist_r.png` | Image | Histogram plot of primary frequency distribution across pixels (ROI only, if ROI analysis enabled) |
 | `<InputFileName>_Cil_f1_hist_r.txt` | Text | Numerical data underpinning frequency histogram (ROI only, if ROI analysis enabled) |
 
+Example Frequency Histogram Outputs:
+
+<table>
+  <tr>
+    <td colspan="2" align="center">
+      <b>Example 1: Clean, Homogeneous Sample</b>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <b>Whole Image - Frequency Histogram</b><br>
+      <code>_Cil_f1_hist.png</code><br><br>
+      <img width="400" alt="Frequency histogram for whole image" src="https://github.com/user-attachments/assets/2e317acf-af28-48f3-bd95-871b9a525578" /><br>
+      <i>Distribution of primary frequencies across all signal pixels in the entire image. The red vertical line indicates the median frequency.</i>
+    </td>
+    <td width="50%" align="center">
+      <b>ROI - Frequency Histogram</b><br>
+      <code>_Cil_f1_hist_r.png</code><br><br>
+      <img width="400" alt="Frequency histogram for ROI" src="https://github.com/user-attachments/assets/09bab5bb-9503-4c79-8713-aa8c10e01a47" /><br>
+      <i>Distribution of primary frequencies for pixels within the user-defined ROI only. Shows similar distribution to whole image, indicating ROI is representative.</i>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <br><b>Example 2: Less clean sample with some high-frequency artifacts and harmonics present<br>(But still usable if focusing on primary frequency determination)</b>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <b>Whole Image - Frequency Histogram</b><br>
+      <code>_Cil_f1_hist.png</code><br><br>
+      <img width="400" alt="Frequency histogram with minor artefacts" src="https://github.com/user-attachments/assets/e24b8bc0-f4f9-403c-999c-cc2959d35f60" /><br>
+      <i>Main peak is wide, at ~22 Hz (2865 pixels)<br>⚠️ Secondary peaks at 42 Hz, 57 Hz, 67 Hz (though 42 and 67 are close to harmonics of 22)<br>⚠️ Small low-frequency tail (12 Hz: 329 pixels)</i>
+    </td>
+    <td width="50%" align="center">
+      <b>ROI - Frequency Histogram</b><br>
+      <code>_Cil_f1_hist_r.png</code><br><br>
+      <img width="400" alt="ROI histogram with minor artefacts" src="https://github.com/user-attachments/assets/89a84d6e-7073-40ba-b931-2d5ea0320c13" /><br>
+      <i>Main peak at ~22 Hz (1029 pixels)<br>Clear secondary peak at 42 Hz (157 pixels) and tertiary peak at 67 Hz<br>⚠️ Smaller peak at 47 Hz (can be harmonics)</i>
+    </td>
+  </tr>
+</table>
+
+Interpreting Frequency Histograms:
+- Shape of distribution:
+    - _Confined narrow peak (Example 1)_: Homogeneous beating across the sample
+    - _Single broad peak_: Some frequency variability but one dominant population
+    - _Multiple peaks (Example 2)_: Distinct subpopulations with different beating frequencies.
+      - If multiple (~2×, ~3×, ...) main frequency (e.g., main = 22 Hz, secondary = 42-47 Hz, tertiary = 66 Hz; Example 2): Likely **harmonics** from non-sinusoidal beating, Common when cilia have distinct power and recovery strokes
+      - If at unrelated frequencies (e.g., 57 Hz when main = 22 Hz): May indicate noise detected as signal or heterogeneity if multiple of a secondary frequency that is not harmonic to primary frequency; check frequency maps if true heterogeneity.
+    - _Flat/uniform_: No clear dominant frequency - problematic, check data quality
+
+- Key features to observe:
+    - _Median line (red)_: Most robust measure of central tendency (20.8 Hz in whole image example)
+    - _Spread_: Wider distribution indicates more heterogeneous beating
+    - _Symmetry_: Skewed distribution suggests outliers (faster or slower subpopulations)
+    - _Bin size_: Set in FreQ parameters (Output settings: `Bin size`, default 5 Hz bins like in above examples) - affects visualization smoothness
+
+- Comparing whole image vs ROI:
+   - Large differences could suggest spatial heterogeneity or biased ROI selection
+   - In Example 1, both histograms show similar shape and median but you can see that the roi histogram is a bit more confined, which is  because we encircled a clear frequency patch. This indicates the ROI is representative of the overall sample. 
+   - In Example 2, the ROI histogram's major peak is more confined. The difference between whole image and ROI (where we encircled a few frequency patches) indicates that the frequency patches in the whole image might show variable frequencies - more heterogeneity than in Example 1. We should explore the frequency map.
+
+
+- Quality checks:
+   - ✓ Clear peak well within frequency limits (5-90 Hz range in this example)
+   - ✓ Relatively narrow distribution suggests good signal quality
+   - ⚠️ Peaks at the minimum or maximum frequency limits suggest filtering may be affecting results
+   - ⚠️ Very broad distribution (SD >10 Hz) warrants inspection of frequency maps for artifacts or whether this is true heterogeneity
+   - Quality conclusions for above examples:
+      - Example 1: Clean detection of a primary beat frequency across the image and field of view.
+      - Example 2: Detection of a primary beat ferquency is clean but the histogram also reveals some noise. Potentially, adjusting the noise filtering settings can help detect this more cleanly. But most higher frequencies come from higher harmonics and, given that we clearly detect the primary frequency, the analysis result is good enough as is, if we are focusing on primary beat frequency.
 
 #### Power Spectrum Plots
 
@@ -617,7 +689,7 @@ Note that I set the ROI to a region where there were signal regions, which is wh
 you look at the video?
 
 **Summarizing results from many images?**
-If you used ROIs, copy the content from the `<InputFileName>_Cil_1r.txt` row by row into a spread sheet. Thereby you assemble a nice table of parameters. The header for that table you can get from the `<InputFileName>_Cil.txt` file. It is:
+If you used ROIs, copy the content from the `<InputFileName>_Cil_1r.txt` row by row into a spread sheet. Thereby you assemble a nice table of parameters. You can get the header for the table from the `<InputFileName>_Cil.txt` file, where the same table has a header. Or you can simply copy the following header to the top of your table:
 
 ```
 image name	average freq (Hz)	median freq (Hz)	SD of freq (Hz)	min freq (Hz)	max freq (Hz)	lower freq in APS (Hz)	power of lower freq. in APS (dB)	higher freq in APS (Hz)	power of higher freq. in APS (dB)	COM of APS	primary freq in APS (Hz)	power of prim. freq. in APS (dB)	corrected power of prim. freq. in APS (dB)	secondary freq in APS (Hz)	power of sec. freq. in APS (dB)	corrected power of sec. freq. in APS (dB)	corr. sharpness of prim. freq. in APS (dB)	corr. sharpness of sec. freq. in APS (dB)
@@ -741,7 +813,89 @@ From your example file:
 
 ## 6. Advanced Plugin Use
 
-There is a checkbox called `Output complex maps (phase, com, ...)` in the FreQ settings. This is for advanced users to generate more complex outputs. These outputs require deeper mathematical understanding to properly interpret the results. Explanations will be provided here soon.
+FreQ can generate additional advanced outputs when you check **`Output complex maps (phase, com, ...)`** in the settings dialog. These outputs include:
+
+- **Center of Mass (COM) frequency maps** - Mapping whether there are higher frequencies in the power spectrum (if you compare to primary/secondary frequency maps)
+- **Phase maps** - Spatial phase relationships at primary/secondary frequencies
+- **Fixed-frequency phase maps** - Phase measured at a single reference frequency across all pixels
+
+⚠️ **CAUTION: These outputs require advanced interpretation and knowledge, and have significant limitations.**
+
+### Should you use advanced outputs?
+
+**You probably DON'T need them if:**
+- ✓ You want to measure ciliary beat frequency (use standard outputs)
+- ✓ You want to compare frequency between conditions
+- ✓ You want to assess frequency heterogeneity
+
+**You MIGHT find them interesting if:**
+- You want to visualize beating directions
+- You want to visualize metachronal wave patterns
+- You're investigating ciliary coordination mechanisms
+- You have theoretical/biophysical questions about synchronization
+- **AND** you understand Fourier analysis and phase concepts
+
+### ⚠️ Critical Limitations
+
+1. **Phase analysis is frequency-dependent**: Only meaningful when comparing oscillations at the same frequency
+2. **Phase ≠ biological coordination**: Phase patterns don't directly quantify synchronization
+3. **2D imaging of 3D motion**: Important information is lost in projection
+4. **Phase is not a validated "coordination score"**: They cannot reliably quantify "good" vs "poor" coordination
+5. **Center of mass does not report beating heterogeneity**: The center of mass can give hints on whether there are substantial higher frequency peaks or a lot of noisy frequencies in the image by comparing to the primary/secondary frequency maps. The center of mass is determined by many factors (higher harmonics, noise, sample and beating angle, whole sample movement, etc.) and thus not a clear indicator.
+
+### For Detailed Information
+
+**If you need to use advanced outputs, please read our comprehensive guide:**
+
+👉 **[Advanced Phase Analysis Guide]()** [Soon available here]
+
+This detailed guide covers:
+- What each advanced output file contains
+- How phase maps are calculated
+- Critical interpretation guidelines
+- Why comparing coordination between samples is challenging
+- Alternative approaches for quantifying coordination (e.g.,coherence analysis - not yet implemented in FreQ)
+
+### File Reference
+When advanced output is enabled, these additional files are generated:
+
+| File Pattern | Description |
+|--------------|-------------|
+| `_com.png/txt` | Center of mass frequency maps |
+| `_ph1.png/txt` | Phase at each pixel's primary frequency |
+| `_ph2.png/txt` | Phase at each pixel's secondary frequency |
+| `_ph_freq1_w.png/txt` | Phase at whole-image primary frequency (fixed reference) |
+| `_ph_freq2_w.png/txt` | Phase at whole-image secondary frequency |
+| `_ph_freq1_r.png/txt` | Phase at ROI primary frequency (if ROI enabled) |
+| `_ph_freq2_r.png/txt` | Phase at ROI secondary frequency (if ROI enabled) |
+
+**Important Notes:** 
+- Only `_ph_freq` maps (fixed frequency) allow meaningful spatial phase comparisons across long distances but are limited to cases where the frequency is identical across the image.
+- The `_ph1` and `_ph2` maps (phase of primary or secondary frequency) can only be informative to visualize the beating direction WITHIN a clearly identified frequency patch of same frequency (visible in `<InputFileName>_Cil_f1.png` or `<InputFileName>_Cil_f1.png maps`, respectively).
+
+- **`_ph_freq` maps** (fixed frequency): Allow meaningful spatial phase comparisons across the entire image, but are only informative when most of the (or, ideally, the entire) image beats at the same frequency (verify by checking the frequency maps `_f1_c.png`).
+- **`_ph1` and `_ph2` maps** (phase at each pixel's own primary/secondary frequency): Can visualize beating direction patterns WITHIN individual frequency patches (identifiable from `_f1_c.png` or `_f2_c.png`), but phase comparisons BETWEEN different frequency patches are not meaningful and the frequency patch needs to have the same frequency throughout the patch.
+
+**For researchers interested in ciliary coordination:**
+We strongly recommend considering **coherence analysis** that we described in:
+> Ringers C, Bialonski S, et al. (2023). Novel analytical tools reveal that local synchronization of cilia coincides with tissue-scale metachronal waves. eLife. https://doi.org/10.7554/eLife.77701
+
+This approach is more robust for quantifying coordination than phase maps alone. Coherence analysis is unfortunately not yet implemented in FreQ, but I would love to implement it when I get to it.
+
+**Note:** Coherence analysis is not yet implemented in FreQ, but we plan to add it in a future release. If you need this functionality urgently, you may find the methods section in Ringers et al. (2023) with MatLab Scripts useful for implementation guidance.
+
+### Example Use Case
+
+**Visualizing beating direction in a frequency-homogeneous patch:**
+
+1. Open `_f1_c.png` to identify regions with uniform frequency (e.g., 20 ± 2 Hz)
+2. Open `_ph1_c.png` to visualize phase patterns within that region
+3. Look for gradual color gradients → indicates wave propagation direction
+
+❌ **Do not** compare phase colors between regions with different frequencies in `_f1_c.png`.
+
+❌ **Don't do this:** 
+"Sample A shows more organized phase patterns than Sample B, therefore Sample A has better coordination"
 
 ***
 
