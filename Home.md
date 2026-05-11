@@ -12,7 +12,7 @@ This wiki was introduced in 2026 to provide insight, instructions, and examples 
 3. [Before FreQ Analysis](https://github.com/hansenjn/FreQ/wiki#3-before-freq-analysis-optional-drift-correction): [Optional] Drift-Correction
 4. [FreQ Analysis Pipeline](https://github.com/hansenjn/FreQ/wiki#4-freq-analysis-pipeline-and-how-to-set-parameters): How FreQ works step by step and how to set FreQ analysis parameters.
 5. [Output Parameters](https://github.com/hansenjn/FreQ/wiki#5-output-parameters): What output parameters you get and what they mean.
-6. [Advanced Plugin Use]: To be written ... coming soon ...
+6. [Advanced Plugin Use](https://github.com/hansenjn/FreQ/wiki#6-advanced-plugin-use)
 7. Important [DISCLAIMER](https://github.com/hansenjn/FreQ/wiki#7-DISCLAIMER) for this wiki.
 
 ## 1. Introduction & Methodology
@@ -602,74 +602,144 @@ Interpreting Frequency Histograms:
 | `<InputFileName>_Cil_bg_avg.png` | Image | Plot of average background power spectrum (only if background removal enabled) |
 | `<InputFileName>_Cil_bg_sd.png` | Image | Plot of standard deviation of background power spectrum (only if background removal enabled) |
 
-**Example Power Spectrum Outputs:**
-Note that I set the ROI to a region where there were signal regions, which is why ROI and whole image plots are very similar.
+
+Key Features to Observe:
+
+- In Power Spectrum Plots (_psw, _psr):
+   - X-axis: Frequency in Hz
+   - Y-axis: Power in decibels (dB)
+   - Peak detection: Vertical lines mark detected primary and secondary frequencies
+   - Legend: Shows colors to distinguish between corrected APS and peak markers
+   - Comparison: Raw vs. corrected shows effect of background removal
+- In Background Plots (_bg_avg, _bg_sd):
+   - Purpose: Shows what FreQ considers "noise"
+   - Average plot: Baseline spectral noise level
+   - SD plot: Variability in noise; higher SD = less consistent background. In the second example below, you can see that the higher frequency (considered secondary frequency) has a high SD, which is likely because it reflects more often second harmonics in pixels which happens, when multiple cilia strike across the same point after each other.
+   - Usage: Threshold = avg + (fold × SD) - pixels above this are considered signal
+- Quality Checks:
+   - ✓ Clear, sharp peaks indicate regular, synchronized beating
+   - ✓ Background should be relatively flat and low (but you can see here in our example there is a lot of background oscillations, which is not uncommon)
+   - ⚠️ Multiple peaks may indicate subpopulations or higher harmonics from a non-sinusoidal oscillation (which is pretty common, especially if you have a power and recovery stroke beating)
+   - ⚠️ High background peaks at specific frequencies suggests electrical devices that make oscillations on your microscope table (check 50/60/100 Hz)
+
+Example Power Spectrum Outputs:
+
+_Comparing clean vs. complex spectra to help interpret your results:_
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <b>Whole Image - Raw Power Spectrum</b><br>
-      <code>_Cil_psw.png</code><br><br>
-      <img width="400" alt="Raw power spectrum for whole image" src="https://github.com/user-attachments/assets/2749b1f1-089a-4a5c-8dab-2a5633aca00e" /><br>
-      <i>Shows the uncorrected APS with all spectral content including background noise</i>
+      <b>✓ Example 1: Clean Sample</b><br>
+      <i>Ideal spectral characteristics</i>
     </td>
     <td width="50%" align="center">
-      <b>Whole Image - Corrected Power Spectrum</b><br>
-      <code>_Cil_psw_c.png</code><br><br>
-      <img width="400" alt="Corrected power spectrum for whole image" src="https://github.com/user-attachments/assets/eb187ac3-984c-4c4b-b962-83ac395dcb8a" /><br>
-      <i>Background-subtracted APS with vertical lines marking primary (22.1 Hz) and secondary (44.2 Hz) frequency peaks</i>
+      <b>⚠️ Example 2: Complex Sample</b><br>
+      <i>Harmonics and elevated background</i>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>Whole Image - Raw Power Spectrum</b> <code>_Cil_psw.png</code>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <b>ROI - Raw Power Spectrum</b><br>
-      <code>_Cil_psr.png</code><br><br>
-      <img width="400" alt="Raw power spectrum for ROI" src="https://github.com/user-attachments/assets/f44f97ee-4c29-48ec-9b87-92fdb597e263" /><br>
-      <i>APS calculated only from pixels within user-defined ROI (uncorrected)</i>
+      <img width="400" alt="Raw power spectrum - clean example" src="https://github.com/user-attachments/assets/901213f6-9fbc-4c13-aee6-2f718eaec876" /><br>
+      <i>✓ Lower background noise<br>✓ Clear dominant peak<br>✓ Minimal high-frequency content</i>
     </td>
     <td width="50%" align="center">
-      <b>ROI - Corrected Power Spectrum</b><br>
-      <code>_Cil_psr_c.png</code><br><br>
-      <img width="400" alt="Corrected power spectrum for ROI" src="https://github.com/user-attachments/assets/7af8f8d4-60e4-47be-a627-9aa804cb8c35" /><br>
-      <i>Background-subtracted ROI spectrum showing primary (23.4 Hz) and secondary peaks (44.2) with vertical markers</i>
+      <img width="400" alt="Raw power spectrum - complex example" src="https://github.com/user-attachments/assets/2749b1f1-089a-4a5c-8dab-2a5633aca00e" /><br>
+      <i>⚠️ Elevated background across frequencies<br>⚠️ Multiple visible high-frequency peaks<br>⚠️ Less distinct primary peak</i>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>Whole Image - Corrected Power Spectrum</b> <code>_Cil_psw_c.png</code>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <b>Background - Average Power</b><br>
-      <code>_Cil_bg_avg.png</code><br><br>
-      <img width="400" alt="Average background power spectrum" src="https://github.com/user-attachments/assets/9cfc7369-432a-4ae1-a979-93a9b1744f67" /><br>
-      <i>Mean background spectrum calculated from 20% lowest-power pixels - used as baseline for correction</i>
+      <img width="400" alt="Corrected power spectrum - clean example" src="https://github.com/user-attachments/assets/4d13367c-02cc-496f-b6cf-6945d62bc9ed" /><br>
+      <i>✓ Defined primary peak (indicating some frequency variability across image as being a wide peak)<br>✓ Minimal competing peaks (but a small second harmonics peak)<br>✓ Clean baseline after correction</i>
     </td>
     <td width="50%" align="center">
-      <b>Background - Standard Deviation</b><br>
-      <code>_Cil_bg_sd.png</code><br><br>
-      <img width="400" alt="SD of background power spectrum" src="https://github.com/user-attachments/assets/18fde00c-6d2a-4724-b616-8c8c09684509" /><br>
-      <i>Variability (SD) of background spectra - used with fold-SD parameter to set detection threshold</i>
+      <img width="400" alt="Corrected power spectrum - complex example" src="https://github.com/user-attachments/assets/eb187ac3-984c-4c4b-b962-83ac395dcb8a" /><br>
+      <i>Primary at 22.1 Hz and clear harmonic at 44.2 Hz (2× primary)<br>After correction all but the primary peak disappeared indicating that the rest was probably noise (or this could happen if you have too stringent filtering settings - but you can validate what was excluded from the frequency map, comparing to what you see in the video).</i>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>ROI - Raw Power Spectrum</b> <code>_Cil_psr.png</code>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img width="400" alt="ROI raw power spectrum - clean example" src="https://github.com/user-attachments/assets/8ca24a43-b166-49ca-8552-0446ceb9a82b" /><br>
+      <i>✓ Clean spectrum similar to whole image<br>✓ Lower background</i>
+    </td>
+    <td width="50%" align="center">
+      <img width="400" alt="ROI raw power spectrum - complex example" src="https://github.com/user-attachments/assets/f44f97ee-4c29-48ec-9b87-92fdb597e263" /><br>
+      <i>⚠️ Similar complexity to whole image<br>⚠️ High background throughout spectrum<br><small>(Note: ROI set to signal-rich region)</small></i>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>ROI - Corrected Power Spectrum</b> <code>_Cil_psr_c.png</code>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img width="400" alt="ROI corrected power spectrum - clean example" src="https://github.com/user-attachments/assets/ff82fb1c-ab9f-4f2a-898c-8b9bf0583bca" /><br>
+      <i>✓ Defined primary peak<br>✓ Minimal harmonic content<br>✓ Straightforward interpretation</i>
+    </td>
+    <td width="50%" align="center">
+      <img width="400" alt="ROI corrected power spectrum - complex example" src="https://github.com/user-attachments/assets/7af8f8d4-60e4-47be-a627-9aa804cb8c35" /><br>
+      <i>⚠️ Primary at 23.4 Hz, potentially harmonic at 44.2 Hz<br>⚠️ Multiple frequency components<br>⚠️ Heterogeneous or strong harmonics</i>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>Background - Average Power</b> <code>_Cil_bg_avg.png</code>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img width="400" alt="Background average - clean example" src="https://github.com/user-attachments/assets/7243b1f7-7a88-419a-ad68-d70071d8bc6f" /><br>
+      <i>✓ Low, flat baseline<br>✓ Good signal-to-noise ratio</i>
+    </td>
+    <td width="50%" align="center">
+      <img width="400" alt="Background average - complex example" src="https://github.com/user-attachments/assets/9cfc7369-432a-4ae1-a979-93a9b1744f67" /><br>
+      <i>⚠️ Elevated baseline noise<br><small>(This can come from complex oscillations overlaying whole sample, such as from imaging system noise and/or from oscillations in out of focus planes)</small></i>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>Background - Standard Deviation</b> <code>_Cil_bg_sd.png</code>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img width="400" alt="Background SD - clean example" src="https://github.com/user-attachments/assets/bf79400b-d101-4fa1-a53c-c8fd6ca227cd" /><br>
+      <i>✓ Lower SD overall</i>
+    </td>
+    <td width="50%" align="center">
+      <img width="400" alt="Background SD - complex example" src="https://github.com/user-attachments/assets/18fde00c-6d2a-4724-b616-8c8c09684509" /><br>
+      <i>⚠️ High SD at harmonic frequencies (~44 Hz)<br>indicating variable harmonic content in background (can be from out of focus beating that overlays - especially in a sample that is very 3D)</i>
     </td>
   </tr>
 </table>
 
-**Key Features to Observe:**
+Comparing the Two Examples:
 
-**In Power Spectrum Plots (_psw, _psr):**
-- **X-axis**: Frequency in Hz
-- **Y-axis**: Power in decibels (dB)
-- **Peak detection**: Vertical lines mark detected primary and secondary frequencies
-- **Legend**: Shows colors to distinguish between corrected APS and peak markers
-- **Comparison**: Raw vs. corrected shows effect of background removal
+| Feature | ✓ Example 1: Clean | ⚠️ Example 2: Complex |
+|---------|--------------------|-----------------------|
+| **Primary peak** | Well-defined but wide, indicating different frequencies throughout image but around the same main frequency (standard for an image featuring many multiciliated cells that are not perfectly synchronized | Sharp peak but less distinct, competing nearby peaks |
+| **Background level** | Low, flat baseline | Elevated, noisy baseline across all frequencies |
+| **High-frequency content** | Minimal | Multiple peaks/harmonics (44 Hz = 2× primary) |
+| **Spectral clarity** | Clear and straightforward | Requires more careful validation/interpretation |
+| **Data quality** | Ideal for analysis ✓ | Still analyzable since primary frequency is detected but caution when looking into additional parameters |
+| **Notes** | Beating frequency throughout sample has slight variability given a wide peak | Strong harmonics that we see may stem from overlapping cilia, off-focus content, angling of sample, sample being 3D and complex |
 
-**In Background Plots (_bg_avg, _bg_sd):**
-- **Purpose**: Shows what FreQ considers "noise"
-- **Average plot**: Baseline spectral noise level
-- **SD plot**: Variability in noise - higher SD = less consistent background. You can see that the higher frequency (considered secondary frequency) has a high SD, which is likely because it reflects more often second harmonics in pixels which happens, when multiple cilia strike across the same point after each other.
-- **Usage**: Threshold = avg + (fold × SD) - pixels above this are considered signal
-
-**Quality Checks:**
-- ✓ Clear, sharp peaks indicate regular, synchronized beating
-- ✓ Background should be relatively flat and low (but you can see here in our example there is a lot of background oscillations, which is not uncommon)
-- ⚠️ Multiple peaks may indicate subpopulations or higher harmonics from a non-sinusoidal oscillation (which is pretty common, especially if you have a power and recovery stroke beating)
-- ⚠️ High background peaks at specific frequencies suggests electrical devices that make oscillations on your microscope table (check 50/60/100 Hz)
 
 #### ROI Definition
 
