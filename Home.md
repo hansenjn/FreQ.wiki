@@ -7,14 +7,11 @@ This wiki was introduced in 2026 to provide insight, instructions, and examples 
 > Jeong I, Hansen JN, Wachten D, Jurisch-Yaksi N. Measurement of ciliary beating and fluid flow in the zebrafish adult telencephalon. STAR Protoc. 2022 Jul 15;3(3):101542. doi: [10.1016/j.xpro.2022.101542](https://doi.org/10.1016/j.xpro.2022.101542)
 
 ## Table of Contents
-1. [Introduction & Methodology](#introduction)
-2. [Installation Guide](#installation)
-3. [Before FreQ Analysis](): [Optional] Drift-Correction
-4. [FreQ Analysis Pipeline](): How FreQ works step by step and how to set FreQ analysis parameters.
-5. [Step-by-Step Tutorial](): To be developed ... coming soon ...
-6. [Understanding Outputs](): To be developed ... coming soon ...
-7. [Troubleshooting](): To be developed ... coming soon ...
-8. [Advanced Topics](): To be developed ... coming soon ...
+1. [Introduction & Methodology](https://github.com/hansenjn/FreQ/wiki#1-introduction--methodology)
+2. [Installation Guide](https://github.com/hansenjn/FreQ/wiki#2-installation-guide)
+3. [Before FreQ Analysis](https://github.com/hansenjn/FreQ/wiki#3-before-freq-analysis-optional-drift-correction): [Optional] Drift-Correction
+4. [FreQ Analysis Pipeline](https://github.com/hansenjn/FreQ/wiki#4-freq-analysis-pipeline-and-how-to-set-parameters): How FreQ works step by step and how to set FreQ analysis parameters.
+5. [Output Parameters](): What output parameters you get and what they mean.
 
 ## 1. Introduction & Methodology
 ### What is FreQ?
@@ -291,7 +288,7 @@ Important Notes:
 * ⚠️ Save your registered stack before running FreQ: FreQ cannot analyze unsaved modified images.
 
 
-## 4 FreQ Analysis Pipeline (and how to set parameters)
+## 4. FreQ Analysis Pipeline (and how to set parameters)
 FreQ processes your data through several stages, which we explain in more detail below.
 
 <p align = center>
@@ -307,16 +304,16 @@ Time-lapse Image<br>
        ↓<br>
 [5] Signal region detection and filtering (optional)<br>
        ↓<br>
-Output of Results & Visualizations
+[6] Combining results into output parameters and visualizations
 </p>
 
-#### Stage 1: Pixel-by-Pixel FFT
+#### Step 1: Pixel-by-Pixel FFT
 
 For every pixel in your image, FreQ:
 * Extracts the intensity values across all time points
 * Apply FFT to convert time series into a power spectrum, showing which frequencies are present and how prominent they are.
 
-#### Stage 2: Power Spectrum Smoothing
+#### Step 2: Power Spectrum Smoothing
 Raw power spectra can be noisy. And from noisy power spectra, it is hard to accurately detect the "highest" peak. Most commonly for biological images there is a slight frequency variation, which results in frequency peaks not being as sharp but a bit blurred. Smoothing the power spectrum with a sliding window helps to find the most representative frequency peak. The sliding window method works as follows: The power for each frequency in the power spectrum is recalculated by averaging the power at the position and the power at the neighboring positions, resulting in smoothing.
 
 _**Parameter in FreQ**_: 
@@ -326,7 +323,7 @@ _**Parameter in FreQ**_:
 * Set to 0.0 to disable smoothing
 * Recommended starting value: 5 Hz for ciliary beating
 
-#### Stage 3: Background Detection and Removal (Optional)
+#### Step 3: Background Detection and Removal (Optional)
 
 _Why remove background?_
 * Non-beating regions still show low-level spectral noise
@@ -357,7 +354,7 @@ _**Parameter in FreQ**_:
    * 3.0 SD → FDR ~0.1%
 * Higher values = more conservative = fewer false positives but risk of not detecting the positives.
 
-#### Stage 4: Peak Detection & Frequency Extraction
+#### Step 4: Peak Detection & Frequency Extraction
 FreQ identifies the two highest peaks in each pixel's spectrum (primary and secondary frequencies). However, to avoid that too low or too high frequencies are detected, the user can limit the acceptable range.
 
 _Why limit the frequency range?_
@@ -384,7 +381,7 @@ _**Parameters in FreQ**_:
 ** For 200 fps: use ~80 Hz
 * Humans/Mice: Cilia typically don't beat faster than about 40 Hz so even with super high frames/sec recordings, you don't need to go higher and may get cleaner results by working with a lower max accepted frequency (e.g., 80/90 Hz or maybe even just 50 Hz).
 
-#### Stage 5: Signal region detection and filtering (optionalignal Region Extraction (Optional)
+#### Step 5: Signal region detection and filtering (Optional)
 
 This filtering aims to identify which pixels show real periodic activity vs. noise. 
 
@@ -407,6 +404,339 @@ Since beating cilia typically strike over several adjacent pixels during their p
 * If checked: uses 3×3 kernel + 4 additional diagonal neighboring pixels (13 total)
 * If unchecked: uses only 3×3 kernel (9 pixels)
 * Larger range = more stable estimation
+
+#### Step 6: Combining results into output parameters and visualizations
+
+FreQ automatically generates a number of output files, such as maps that visualize frequency patches in the images and their frequencies. At the end, FreQ also generates summary statistics like the mean main frequency in the image. You can further refine such summary statistics to a region of interest that you can select right after starting FreQ by drawing on the image. To do so you need to check the box `Report results for ROI set by user` in the main settings. In turn, FreQ will also summarize statistics only for the pixels within the ROI.
+
+To get a comprehensive overview on output parameters, please see chapter X.
+
+## 5. Output Parameters
+
+FreQ generates multiple output files for each analyzed image, all saved in the same directory as your input file. 
+
+Below is a complete list of outputs with descriptions and further down, the Summary statistics output parameters are described in more detail.
+
+### Complete Output File List
+
+Before we dive into the exact output files, here is a list of file-naming conventions for your reference:
+
+Suffixes:
+- `_c` = **Corrected** (after background removal and signal filtering)
+- `_w` = **Whole image** results
+- `_r` = **ROI** results (only appears if ROI analysis was enabled, see explanation above under Chapter 5 > Step 6)
+
+Abbreviations:
+- `f1` = Primary (1st highest) frequency
+- `f2` = Secondary (2nd highest) frequency  
+- `f1p` = Power at primary frequency
+- `f2p` = Power at secondary frequency
+- `psw` = Power spectrum, whole image
+- `psr` = Power spectrum, ROI
+- `bg` = Background
+
+File formats:
+- `.png` = Images/plots for visualization
+- `.txt` = Tab-delimited text files (import to Excel/MATLAB/Python)
+- `.tif` = Binary masks (can be opened in ImageJ)
+- `.roi` = ImageJ ROI format
+
+Now let's go through the files by groups.
+
+#### Main Results Files (Txt files with values)
+
+| File Name | Format | Description |
+|-----------|--------|-------------|
+| `<InputFileName>_Cil.txt` | Text | Main comprehensive results file with all parameters, statistics, and data tables |
+| `<InputFileName>_Cil_1w.txt` | Text | Single-row summary of whole-image results (for easy spreadsheet import) |
+| `<InputFileName>_Cil_1r.txt` | Text | Single-row summary of ROI results (only generated if ROI analysis enabled) |
+
+The `<InputFileName>_Cil.txt` file is organized into the following sections:
+1. **Header Information**: Saving date and Starting date (allowing you to see how long processing took, if relevant), Image name.
+2. **Analysis Parameters**: A list of the FreQ settings parameters that you selected and what values you selected.
+3. **Results (for entire image)**: Summary statistics for entire image (see below on detailed output parameters)
+4. **Assembled Power Spectrum (APS) in entire image** The assembled power spectrum for the entire image. 
+   - This is the **mean** (average) of all pixel power spectrums across all signal pixels
+   - For each frequency bin, the power values from all signal pixels are averaged
+   - This represents the overall frequency signature of your sample: If you have multiple patches in your image with different frequencies you will see multiple frequencies as peaks in your APS. The more heterogeneous beating frequencies are in the image the wider of a peak you will see.
+
+5. **Result (for selected ROI)**: If ROI analysis was enabled, you get summary statistics for the pixels in the ROI only here.
+6. **Assembled power spectrum (APS) in Roi** If ROI analysis was enabled, you get the APS for pixels in the ROI only here.
+7. **Background Power Spectrum**: If background removal was enabled, you could derive here what was determined as a Background Spectrum.
+8. **Footer**: Details the plugin version, generation data, a link to this github repository, and limitations.
+
+#### Frequency Maps
+
+For the Primary Frequency, you find the following maps:
+
+| File Name | Format | Description |
+|-----------|--------|-------------|
+| `<InputFileName>_Cil_f1.png` | Image | Color-coded map of primary frequency (raw, before filtering) |
+| `<InputFileName>_Cil_f1.txt` | Text | Numerical data table of primary frequencies (raw) = the map as exact values |
+| `<InputFileName>_Cil_f1_c.png` | Image | Color-coded map of primary frequency (corrected, after background removal & signal filtering) |
+| `<InputFileName>_Cil_f1_c.txt` | Text | Numerical data table of primary frequencies (corrected) = the map as exact values |
+
+Analogously, we provide the same for the Secondary Frequency.
+
+| File Name | Format | Description |
+|-----------|--------|-------------|
+| `<InputFileName>_Cil_f2.png` | Image | Color-coded map of secondary frequency (raw) |
+| `<InputFileName>_Cil_f2.txt` | Text | Numerical data table of secondary frequencies (raw) |
+| `<InputFileName>_Cil_f2_c.png` | Image | Color-coded map of secondary frequency (corrected) |
+| `<InputFileName>_Cil_f2_c.txt` | Text | Numerical data table of secondary frequencies (corrected) |
+
+For Primary and Secondary Frequency, you can also see the power of the primary/secondary frequency peaks as color-coded maps:
+
+| File Name | Format | Description |
+|-----------|--------|-------------|
+| `<InputFileName>_Cil_f1p.png` | Image | Color-coded map of power at primary frequency (raw) |
+| `<InputFileName>_Cil_f1p.txt` | Text | Numerical data table of the map showing power at primary frequency (raw) |
+| `<InputFileName>_Cil_f1p_c.png` | Image | Color-coded map of power at primary frequency (corrected) |
+| `<InputFileName>_Cil_f1p_c.txt` | Text | Numerical data table of the map showing power at primary frequency (corrected) |
+| `<InputFileName>_Cil_f2p.png` | Image | Color-coded map of power at secondary frequency (raw) |
+| `<InputFileName>_Cil_f2p.txt` | Text | Numerical data table of power at secondary frequency (raw) |
+| `<InputFileName>_Cil_f2p_c.png` | Image | Color-coded map of power at secondary frequency (corrected) |
+| `<InputFileName>_Cil_f2p_c.txt` | Text | Numerical data table of power at secondary frequency (corrected) |
+
+
+#### Signal Detection Maps
+Binary mask images: white = signal, black = excluded.
+
+| File Name | Format | Description |
+|-----------|--------|-------------|
+| `<InputFileName>_Cil_signal.tif` | Image | Binary image showing signal regions (before background removal, based on power threshold only); See Chapter 4, Step 3. |
+| `<InputFileName>_Cil_signal_c.tif` | Image | Binary image showing final signal regions (after additional signal-region filter step); See Chapter 4, Step 5. |
+
+#### Frequency Distribution Histograms
+
+| File Name | Format | Description |
+|-----------|--------|-------------|
+| `<InputFileName>_Cil_f1_hist.png` | Image | Histogram plot of primary frequency distribution across pixels (whole image) |
+| `<InputFileName>_Cil_f1_hist.txt` | Text | Numerical data underpinning frequency histogram (whole image) |
+| `<InputFileName>_Cil_f1_hist_r.png` | Image | Histogram plot of primary frequency distribution across pixels (ROI only, if ROI analysis enabled) |
+| `<InputFileName>_Cil_f1_hist_r.txt` | Text | Numerical data underpinning frequency histogram (ROI only, if ROI analysis enabled) |
+
+
+#### Power Spectrum Plots
+
+| File Name | Format | Description |
+|-----------|--------|-------------|
+| `<InputFileName>_Cil_psw.png` | Image | Assembled power spectrum for whole image (raw) |
+| `<InputFileName>_Cil_psw_c.png` | Image | Assembled power spectrum for whole image (corrected, with primary/secondary peaks marked) |
+| `<InputFileName>_Cil_psr.png` | Image | Assembled power spectrum for ROI (raw, only if ROI analysis enabled) |
+| `<InputFileName>_Cil_psr_c.png` | Image | Assembled power spectrum for ROI (corrected, with primary/secondary peaks marked, only if ROI analysis enabled) |
+| `<InputFileName>_Cil_bg_avg.png` | Image | Plot of average background power spectrum (only if background removal enabled) |
+| `<InputFileName>_Cil_bg_sd.png` | Image | Plot of standard deviation of background power spectrum (only if background removal enabled) |
+
+**Example Power Spectrum Outputs:**
+Note that I set the ROI to a region where there were signal regions, which is why ROI and whole image plots are very similar.
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <b>Whole Image - Raw Power Spectrum</b><br>
+      <code>_Cil_psw.png</code><br><br>
+      <img width="400" alt="Raw power spectrum for whole image" src="https://github.com/user-attachments/assets/2749b1f1-089a-4a5c-8dab-2a5633aca00e" /><br>
+      <i>Shows the uncorrected APS with all spectral content including background noise</i>
+    </td>
+    <td width="50%" align="center">
+      <b>Whole Image - Corrected Power Spectrum</b><br>
+      <code>_Cil_psw_c.png</code><br><br>
+      <img width="400" alt="Corrected power spectrum for whole image" src="https://github.com/user-attachments/assets/eb187ac3-984c-4c4b-b962-83ac395dcb8a" /><br>
+      <i>Background-subtracted APS with vertical lines marking primary (22.1 Hz) and secondary (44.2 Hz) frequency peaks</i>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <b>ROI - Raw Power Spectrum</b><br>
+      <code>_Cil_psr.png</code><br><br>
+      <img width="400" alt="Raw power spectrum for ROI" src="https://github.com/user-attachments/assets/f44f97ee-4c29-48ec-9b87-92fdb597e263" /><br>
+      <i>APS calculated only from pixels within user-defined ROI (uncorrected)</i>
+    </td>
+    <td width="50%" align="center">
+      <b>ROI - Corrected Power Spectrum</b><br>
+      <code>_Cil_psr_c.png</code><br><br>
+      <img width="400" alt="Corrected power spectrum for ROI" src="https://github.com/user-attachments/assets/7af8f8d4-60e4-47be-a627-9aa804cb8c35" /><br>
+      <i>Background-subtracted ROI spectrum showing primary (23.4 Hz) and secondary peaks (44.2) with vertical markers</i>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <b>Background - Average Power</b><br>
+      <code>_Cil_bg_avg.png</code><br><br>
+      <img width="400" alt="Average background power spectrum" src="https://github.com/user-attachments/assets/9cfc7369-432a-4ae1-a979-93a9b1744f67" /><br>
+      <i>Mean background spectrum calculated from 20% lowest-power pixels - used as baseline for correction</i>
+    </td>
+    <td width="50%" align="center">
+      <b>Background - Standard Deviation</b><br>
+      <code>_Cil_bg_sd.png</code><br><br>
+      <img width="400" alt="SD of background power spectrum" src="https://github.com/user-attachments/assets/18fde00c-6d2a-4724-b616-8c8c09684509" /><br>
+      <i>Variability (SD) of background spectra - used with fold-SD parameter to set detection threshold</i>
+    </td>
+  </tr>
+</table>
+
+**Key Features to Observe:**
+
+**In Power Spectrum Plots (_psw, _psr):**
+- **X-axis**: Frequency in Hz
+- **Y-axis**: Power in decibels (dB)
+- **Peak detection**: Vertical lines mark detected primary and secondary frequencies
+- **Legend**: Shows colors to distinguish between corrected APS and peak markers
+- **Comparison**: Raw vs. corrected shows effect of background removal
+
+**In Background Plots (_bg_avg, _bg_sd):**
+- **Purpose**: Shows what FreQ considers "noise"
+- **Average plot**: Baseline spectral noise level
+- **SD plot**: Variability in noise - higher SD = less consistent background. You can see that the higher frequency (considered secondary frequency) has a high SD, which is likely because it reflects more often second harmonics in pixels which happens, when multiple cilia strike across the same point after each other.
+- **Usage**: Threshold = avg + (fold × SD) - pixels above this are considered signal
+
+**Quality Checks:**
+- ✓ Clear, sharp peaks indicate regular, synchronized beating
+- ✓ Background should be relatively flat and low (but you can see here in our example there is a lot of background oscillations, which is not uncommon)
+- ⚠️ Multiple peaks may indicate subpopulations or higher harmonics from a non-sinusoidal oscillation (which is pretty common, especially if you have a power and recovery stroke beating)
+- ⚠️ High background peaks at specific frequencies suggests electrical devices that make oscillations on your microscope table (check 50/60/100 Hz)
+
+#### ROI Definition
+
+| File Name | Format | Description |
+|-----------|--------|-------------|
+| `<InputFileName>_Cil_roi` | ROI | Saved ROI coordinates (only if ROI analysis enabled) - can be reopened in ImageJ by drag and drop into ImageJ. |
+
+
+### Quick Reference: Which Files Should I Look At?
+
+**For routine analysis:**
+- ✓ `_Cil.txt` - Main results
+- ✓ `_f1_c.png` - Frequency map (corrected) shows patches of beating frequency that likely each represent a single cell or few cells adjacent wiht same beating frequency.
+- ✓ `_f1_hist.png` - Frequency distribution across your image in a histogram. If you see a high frequencies here that might mean you detect noisy pixels or your upper accepted limit (unless you could expect those high frequencies)
+- ✓ `_psw_c.png` - Assembled power spectrum showing you ideally a peak that represents best what your average frequency in this cell population is (which is most often what you want to know).
+- ✓ `_signal_c.tif` - Quality control mask to see whether signal detection works - Does the mask match the regions you identify as beating if 
+you look at the video?
+
+**Summarizing results from many images?**
+If you used ROIs, copy the content from the `<InputFileName>_Cil_1r.txt` row by row into a spread sheet. Thereby you assemble a nice table of parameters. The header for that table you can get from the `<InputFileName>_Cil.txt` file. It is:
+
+```
+image name	average freq (Hz)	median freq (Hz)	SD of freq (Hz)	min freq (Hz)	max freq (Hz)	lower freq in APS (Hz)	power of lower freq. in APS (dB)	higher freq in APS (Hz)	power of higher freq. in APS (dB)	COM of APS	primary freq in APS (Hz)	power of prim. freq. in APS (dB)	corrected power of prim. freq. in APS (dB)	secondary freq in APS (Hz)	power of sec. freq. in APS (dB)	corrected power of sec. freq. in APS (dB)	corr. sharpness of prim. freq. in APS (dB)	corr. sharpness of sec. freq. in APS (dB)
+```
+
+If you did not use the ROI analysis, you can do the same with the `<InputFileName>_Cil_1w.txt` files.
+
+Even if you used the ROI analysis, you could consider looking into the `<InputFileName>_Cil_1w.txt` files as they might show how your ROI refinement (potentially biased by what you find important) differs from considering the whole image.
+
+### Summary Statistics = Output Parameters explained
+
+You find the following output parameters in the results files  `<InputFileName>_Cil.txt`, `<InputFileName>_Cil_1w.txt`, `<InputFileName>_Cil_1r.txt` and in the following sections we provide deep insights into how they are calculated and what they might mean:
+
+* average freq (Hz)
+* median freq (Hz)
+* SD of freq (Hz)
+* min freq (Hz)
+* max freq (Hz)
+* lower freq in APS (Hz)
+* power of lower freq. in APS (dB)
+* higher freq in APS (Hz)
+* power of higher freq. in APS (dB)
+* COM of APS
+* primary freq in APS (Hz)
+* power of prim. freq. in APS (dB)
+* corrected power of prim. freq. in APS (dB)
+* secondary freq in APS (Hz)
+* power of sec. freq. in APS (dB)
+* corrected power of sec. freq. in APS (dB)
+* corr. sharpness of prim. freq. in APS (dB)
+* corr. sharpness of sec. freq. in APS (dB)
+
+Before we move on, we need to explain a key concept of "higher harmonics", which often appear as artefacts.
+
+#### Understanding Harmonics in Ciliary Beat Analysis
+
+**What are harmonics?**
+
+Harmonics are mathematical artifacts that appear in Fourier analysis when a signal oscillates very regularly but not with a perfect sinusoidal oscillation shape. If cilia beat at a fundamental frequency *f* (e.g., 20 Hz), harmonics appear at integer multiples: 2*f* (40 Hz), 3*f* (60 Hz), etc. to refine the sinus into a different beating shape. These are not separate biological frequencies but rather mathematical representations of the non-sinusoidal shape of the beating pattern.
+
+**Why do harmonics appear in ciliary beating?**
+
+Cilia don't move in a perfect sine wave - they have distinct **power strokes** (fast, effective beat) and **recovery strokes** (slower return). This asymmetric, repetitive pattern creates a complex waveform. When FreQ performs FFT analysis, it decomposes this complex pattern reflected in pixel intensities into multiple sine waves: the fundamental frequency (the actual beat rate) plus harmonics (mathematical components needed to reconstruct the asymmetric waveform shape).
+
+**In microscopy images:**
+A beating cilium may change pixel intensity twice per beat cycle - once during the power stroke when it passes through the focal plane in one direction, and again during recovery when it returns. This "double flash" per cycle can create apparent oscillations at 2× the true beat frequency = the first harmonic frequency. Additionally, the sharp, non-sinusoidal transitions between power and recovery strokes naturally generate harmonic frequencies in the FFT spectrum, even though the cilium completes only one beat cycle per fundamental period.
+
+It's important to consider that the fact that we look at pixels and not cilia itself can introduce additional harmonics due to the positioning of the pixel relative to the cilium. If a pixel is at a position where the cilium is early in the whole beating cycle of the cilium the time between forward and recovery stroke is likely longer than recovery and forward stroke, and thus automatically, higher harmonics underly the pixel oscillation to represent this kind of signal shape.
+
+Also if you look at multi-ciliated cells, you can see higher harmonics due to multiple cilia passing by the pixel.
+
+**How to identify harmonics:**
+
+Harmonics appear at **exact integer multiples** of the primary frequency (2×, 3×, 4× the fundamental). They typically have **lower power** than the fundamental frequency and **very low or negative corrected power** after background subtraction. If your secondary frequency is approximately double your primary frequency (e.g., primary = 22 Hz, secondary = 44 Hz), it is almost certainly a harmonic and should **not** be reported as a separate biological frequency.
+
+**Key takeaway:** Harmonics are normal mathematical features of FFT analysis, not separate biological signals. Only report a secondary frequency if it's NOT an integer multiple of the primary AND has substantial positive corrected power.
+
+#### Pixel-Level Frequency Statistics
+
+| Parameter | Calculation | When to Use | Advantage | Caution | Interpretation |
+|-----------|-------------|-------------|-----------|---------|----------------|
+| **average freq (Hz)** | Arithmetic mean of primary frequencies from all signal pixels:<br>`Σ(freq_i) / N` | General reporting of central tendency; comparing overall frequency between conditions | Simple, familiar metric; uses all data points | Sensitive to outliers; skewed by extreme values | If >> median: positive skew (few high outliers)<br>If << median: negative skew (few low outliers) |
+| **median freq (Hz)** | Middle value of sorted primary frequencies from all signal pixels | **Recommended for reporting**; when outliers are suspected; non-normal distributions | Robust to outliers; represents "typical" frequency better | Doesn't include extreme values | The frequency that 50% of pixels beat faster/slower than<br>**Preferred over average for most applications** |
+| **SD of freq (Hz)** | Standard deviation of primary frequencies:<br>`sqrt(Σ(freq_i - mean)² / (N-1))` | Measure of sample heterogeneity; comparing variability between conditions; essential for understanding data spread | Quantifies biological or technical variability; can indicate data quality | High SD may reflect biology OR technical issues | Coarse guidance: <3 Hz: homogeneous/synchronized<br>3-5 Hz: normal variability<br>5-10 Hz: moderate heterogeneity<br>>10 Hz: high heterogeneity (check for artifacts) |
+| **min freq (Hz)** | Lowest primary frequency among all signal pixels (within accepted range) | Identifying slow-beating outliers; quality control | Shows lower bound of detected activity | Often represents outlier or edge pixel; may be artifact | Should be ≥ min accepted frequency parameter<br>If exactly at limit: filtering may have affected results or the methods to filter out noise could require fine tuning (but might not be better finetunable) |
+| **max freq (Hz)** | Highest primary frequency among all signal pixels (within accepted range) | Identifying fast-beating outliers; quality control | Shows upper bound of detected activity | Often represents outlier, noise, or artifact | Should be ≤ max accepted frequency parameter<br>Should be < (frame_rate/2) due to Nyquist<br>If suspiciously high: verify it's not noise, eventually adjust max accepted frequency to be low and discard noise. |
+
+---
+
+#### Assembled Power Spectrum (APS) Metrics
+
+**Note:** APS is the **average** of power spectra from all signal pixels, representing the overall frequency signature.
+
+General Note on Power parameters: The power in the frequency spectrum is NOT directly related to a ciliary beating power. It is just a mathematical mixed measure of how clear/pronounced/regular the signal of oscillation is. Not recommended for biological conclusions!
+
+| Parameter | Calculation | When to Use | Advantage | Caution | Interpretation |
+|-----------|-------------|-------------|-----------|---------|----------------|
+| **lower freq in APS (Hz)** | Smaller of the two highest peaks in the APS | When two distinct peaks exist; bimodal distributions | Identifies both modes in bimodal data | NOT necessarily the "primary" (highest power) frequency; naming can be confusing | If ≈ primary freq: main peak is at lower frequency<br>Compare power to determine biological relevance |
+| **power of lower freq. in APS (dB)** | Raw power at lower freq position before background correction:<br>`10 × log10(power)` | Initial signal assessment; comparing to background | Shows total signal including background | Includes background noise; not comparable across different imaging conditions | Higher values (less negative) = stronger signal<br>Compare to background to assess quality |
+| **higher freq in APS (Hz)** | Larger of the two highest peaks in the APS | When two distinct peaks exist | Identifies potential second population or harmonic | May be harmonic artifact if ≈2× or 3× primary freq | If ≈ 2×lower: harmonic (artifact)<br>If unrelated: possible second population<br>Check corrected power to verify significance |
+| **power of higher freq. in APS (dB)** | Raw power at higher freq position before background correction | Assessing strength of second peak | Shows whether second peak is substantial | Includes background; harmonic peaks usually have lower power | If much lower than primary: likely not significant<br>Compare to primary to assess relative importance |
+| **COM of APS** | Weighted average of spectrum:<br>`Σ(freq_i × power_i) / Σ(power_i)`<br>(0 to Nyquist freq) | Broad or multimodal spectra; complementary to peak detection | Captures overall spectral distribution; useful for diffuse peaks | Sensitive to high-frequency noise/tail; can be misleading with spectral tail | COM ≈ primary: narrow, well-defined peak<br>COM > primary: broad spectrum or high-freq tail<br>Large difference can suggest heterogeneous beating but can also stem from a beating with lots of higher harmonics;<br>check APS to see whether the tail is noisy or has higher harmonic frequencies |
+| **primary freq in APS (Hz)** | Frequency with **highest power** in APS (within accepted range) | **Main result to report**; dominant frequency of sample | Represents most powerful/common frequency; averaged across all pixels reduces noise | Assumes unimodal distribution; may miss secondary populations | **THE most important frequency metric**<br>Usually = lower freq, but not always<br>Represents dominant beating frequency |
+| **power of prim. freq. in APS (dB)** | Raw power at primary freq before background correction | Signal strength assessment; comparing between samples | Total signal strength | Includes background contribution; not ideal for cross-sample comparison | Higher = stronger signal<br>Compare to background for SNR<br>Use corrected power for better comparisons.<br>Note: lower power can also come from less regular beating. |
+| **corrected power of prim. freq. in APS (dB)** | Background-subtracted power:<br>`10 × log10(raw_power - background)`<br>where background = `avg + fold×SD` | **Recommended for reporting**; comparing signal strength between samples/conditions | Removes baseline noise; more comparable across samples/sessions | Only available if background removal enabled; can be negative | **Signal above noise level**<br>Positive: signal > noise<br>Negative: signal < noise (weak/absent)<br>Higher = stronger true signal |
+| **secondary freq in APS (Hz)** | Frequency with **second-highest power** in APS (within range) | Identifying second frequency population; checking for harmonics | May reveal biologically relevant subpopulation | Often a harmonic artifact; check relationship to primary | If ≈ 2×primary: harmonic (don't report)<br>If ≈ 3×primary: 2nd harmonic<br>If unrelated AND corrected power positive: true second population |
+| **power of sec. freq. in APS (dB)** | Raw power at secondary freq before background correction | Initial assessment of second peak | Shows total power at second peak | Includes background; may overestimate significance | Compare to primary power<br>If much lower: likely not significant<br>Check corrected power for true assessment |
+| **corrected power of sec. freq. in APS (dB)** | Background-subtracted power at secondary freq | **Critical for determining if secondary peak is real** | Reveals if peak is above noise | Can be negative (below noise) | **Negative: NOT a real signal**<br>Positive but low: weak secondary population<br>Similar to primary: strong bimodal distribution, but can still be just from higher harmonics. |
+| **corr. sharpness of prim. freq. in APS (dB)** | Average absolute difference between primary peak and adjacent frequencies (in corrected spectrum):<br>`10 × log10(avg(│diff│))` | Assessing synchronization; comparing sample quality; identifying variable beating | Quantifies peak definition; indicates coordination of beating | Only available if background removal enabled; sensitive to frequency resolution | Very advanced parameter for people who know what they do. |
+| **corr. sharpness of sec. freq. in APS (dB)** | Same as primary sharpness, but for secondary peak | Assessing whether secondary peak is well-defined | Helps distinguish real peaks from noise/artifacts | Only available if background removal enabled; sensitive to frequency resolution | Very advanced parameter for people who know what they do. |
+
+### Metrics to Generally Avoid Overinterpreting
+
+| Metric | Why Avoid | When It Might Be OK |
+|--------|-----------|---------------------|
+| `average freq` | Less robust than median; skewed by outliers | If you verify normal distribution |
+| `min/max freq` | Extreme outliers; not representative | Only for quality control |
+| `lower/higher freq` | Ambiguous naming; confusing; mostly for QC to see whether primary peak is also the lower frequency | Use primary/secondary instead |
+| Raw powers (non-corrected) | Include background noise; not comparable | Internal calculations only |
+| `secondary freq` with negative corrected power | Below noise level; artifact | Never report if corrected power < 0; requires considerations of harmonics |
+| `COM` as primary result | Very little intuitive; sensitive to noise; convolution of many factors (harmonics, noise, actual higher heterogeneity) that are difficult to disentangle | can be a flag for one of the convoluted factors, but requires individual interpretation of video and power spectra by human to really see what is going on. |
+
+---
+
+### Example: Reading Your Results
+
+From your example file:
+
+| Metric | Value | Interpretation |
+|--------|-------|----------------|
+| median freq | 20.8 Hz | Typical ciliary beat frequency in this sample |
+| average freq | 24.5 Hz | Mean is higher → some fast-beating outliers present |
+| SD of freq | 11.3 Hz | High variability - heterogeneous sample or artifacts |
+| primary freq in APS | 22.1 Hz | Dominant frequency when averaged across all pixels |
+| corrected power | 2.75 dB | Moderate signal above noise |
+| secondary freq | 44.2 Hz | Exactly 2× primary → **harmonic artifact** |
+| corrected power (sec) | -1.03 dB | **Negative = below noise → DON'T REPORT** |
+| sharpness (prim) | -6.06 dB | Broad peak → some frequency variation |
+
+**Conclusion:** Report median (20.8 Hz) or primary (22.1 Hz) as main frequency, note high variability if relevant (SD=11.3 Hz), you can also visualize the high variability by showing the primary frequency map, and do NOT report secondary frequency as it's a harmonic artifact below noise level.
+
 
 ***
 
