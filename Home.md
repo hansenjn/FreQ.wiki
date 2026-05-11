@@ -13,6 +13,7 @@ This wiki was introduced in 2026 to provide insight, instructions, and examples 
 4. [FreQ Analysis Pipeline](https://github.com/hansenjn/FreQ/wiki#4-freq-analysis-pipeline-and-how-to-set-parameters): How FreQ works step by step and how to set FreQ analysis parameters.
 5. [Output Parameters](https://github.com/hansenjn/FreQ/wiki#5-output-parameters): What output parameters you get and what they mean.
 6. [Advanced Plugin Use]: To be written ... coming soon ...
+7. Important [DISCLAIMER](https://github.com/hansenjn/FreQ/wiki#7-DISCLAIMER) for this wiki.
 
 ## 1. Introduction & Methodology
 ### What is FreQ?
@@ -742,7 +743,37 @@ From your example file:
 
 There is a checkbox called `Output complex maps (phase, com, ...)` in the FreQ settings. This is for advanced users to generate more complex outputs. These outputs require deeper mathematical understanding to properly interpret the results. Explanations will be provided here soon.
 
-
 ***
 
-Wiki to be continued
+## 7. DISCLAIMER
+
+**Important Notice:**
+
+This wiki is provided as a resource to help users understand and apply the FreQ plugin effectively. While we have made every effort to ensure the accuracy and completeness of this documentation, we cannot guarantee that it is error-free or suitable for all experimental conditions.
+
+**Please note:**
+- This documentation is provided "as is" without warranty of any kind, either expressed or implied
+- Users are responsible for validating that FreQ and its parameters are appropriate for their specific experimental setup and biological system
+- We strongly recommend users to critically evaluate their results, perform appropriate quality controls, and validate findings using complementary methods when possible
+- The interpretation of results requires careful consideration of the biological context and experimental conditions
+- Parameter recommendations provided here are starting points based on our experience but may need optimization for your specific application
+
+**For scientific publications:**
+- Please cite the FreQ protocol paper (see Introduction section) when using FreQ in your research
+- Document all parameter settings used in your analysis in your methods section
+- Consider sharing your analysis parameters and representative data to ensure reproducibility
+
+**Questions and Support:**
+While we strive to provide helpful guidance, we cannot guarantee immediate responses to all support requests.
+
+For questions or issues:
+- First consult this wiki thoroughly
+- Check the [GitHub Issues page](https://github.com/hansenjn/FreQ/issues) to see if your question has been addressed
+- For new questions, you may contact jan.hansen@uni-bonn.de
+
+**License:**
+The FreQ plugin is distributed under the GNU General Public License v3.0. See the [LICENSE](https://github.com/hansenjn/FreQ/blob/master/LICENSE) file in the repository for full details.
+
+---
+
+*Last updated: May 11, 2026*
