@@ -769,6 +769,7 @@ While we strive to provide helpful guidance, we cannot guarantee immediate respo
 For questions or issues:
 - First consult this wiki thoroughly
 - Check the [GitHub Issues page](https://github.com/hansenjn/FreQ/issues) to see if your question has been addressed
+- For new issues, submit as new [GitHub Issue](https://github.com/hansenjn/FreQ/issues)
 - For new questions, you may contact jan.hansen@uni-bonn.de
 
 **License:**
